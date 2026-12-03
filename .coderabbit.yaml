@@ -2,8 +2,8 @@
 #
 # CodeRabbit's review settings for this repository (docs.coderabbit.ai/reference/configuration).
 # The review rules themselves are not repeated here: CodeRabbit reads AGENTS.md and the skills
-# under .agents/skills/ as code guidelines by default. This file only says what not to review and
-# which of its linters to leave to the commit hooks.
+# under .agents/skills/ as code guidelines by default. This file only says what not to review,
+# which of its linters to leave to the commit hooks, and that it approves pull requests.
 language: en-US
 
 reviews:
@@ -15,10 +15,11 @@ reviews:
   auto_review:
     enabled: true
     drafts: false
-    # Dependency bumps are checked in CI: pre-commit-all runs the bumped hooks and ansible-syntax
-    # runs the bumped ansible-core.
-    ignore_usernames:
-      - dependabot[bot]
+
+  # Approve once the required threads are resolved and the checks pass; request changes on
+  # blocking findings.
+  auto_approvals:
+    enabled: true
 
   # Never hand-edited here (AGENTS.md): generated, or copied from leinardi/make-common.
   path_filters:
