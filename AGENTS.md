@@ -18,7 +18,6 @@ make check                    # pre-commit on all files: the local gate, as CI's
 make check-stage              # pre-commit on the staging area only
 make pre-commit-install       # install the pre-commit and commit-msg hooks
 make mk-common-update         # refresh the shared .mk snippets from leinardi/make-common@v1
-scripts/check-license-headers.sh  # the Apache-2.0 header on every code file (also a pre-commit hook)
 ```
 
 `make check` runs ansible-lint, yamllint, prettier, shellcheck, markdownlint, actionlint, checkmake,
@@ -50,7 +49,8 @@ be skipped on a push. The other reviewdog jobs only annotate pull requests.
   `uvx`, so the machine needs no Ansible of its own.
 - `requirements.yml` — the Ansible collections the roles use, installed into `.galaxy/`.
   `requirements-ci.txt` — the ansible-core the make targets run, locally and in CI.
-- `scripts/check-license-headers.sh` — the license-header check.
+- `.license-headers.conf` — which files carry which license header, for the `check-license-headers`
+  hook.
 - `scripts/bootstrap-mk-common.sh`, `.mk/` — the shared make snippets from `leinardi/make-common`;
   `.mk/ansible.mk` is local.
 
@@ -88,9 +88,9 @@ be skipped on a push. The other reviewdog jobs only annotate pull requests.
 Every code file (shell and Python scripts, the Makefile, the repo-local `.mk` fragments) starts with
 the Apache-2.0 notice (`Copyright <year> Roberto Leinardi.` and the short license text, as in any
 shell script here), with the year the file was created. The `check-license-headers` pre-commit hook
-(`scripts/check-license-headers.sh`) fails on any that lacks it. YAML, JSON, Markdown and Jinja
-templates are never governed, so the playbooks, roles and the generated
-`inventory/group_vars/all.yaml` carry no header; the make-common files are exempt.
+(from `leinardi/make-common`, configured in `.license-headers.conf`) fails on any that lacks it.
+YAML, JSON, Markdown and Jinja templates are never governed, so the playbooks, roles and the
+generated `inventory/group_vars/all.yaml` carry no header; the make-common files are exempt.
 
 ## Markdown
 
@@ -107,7 +107,7 @@ Run before considering an edit done. `make check` applies to every row.
 | a role's behaviour | the above, then `make install TAGS=<role>` twice on a throwaway VM: the second run reports no changes |
 | `generate-group-vars.sh` | `make generate-group-vars`: `inventory/group_vars/all.yaml` must not change unless intended |
 | `install_uv.sh`, `.mk/ansible.mk`, `Makefile` | `make check` (shellcheck, checkmake), `make help`; `make install` only on a throwaway VM |
-| `scripts/check-license-headers.sh`, any new code file | `scripts/check-license-headers.sh`; for the script, a file without the header must still fail it |
+| `.license-headers.conf`, any new code file | `pre-commit run check-license-headers --all-files`; for the configuration, a file without the header must still fail it |
 | `.github/workflows/**`, `.github/dependabot.yml` | `pre-commit run actionlint --all-files` |
 | `.pre-commit-config.yaml` | `make check`; a new hook a dedicated CI job runs is named in `pre-commit-all`'s `SKIP` |
 | `scripts/bootstrap-mk-common.sh` | port the change to make-common; `make help` proves the snippets still load |
