@@ -1,9 +1,9 @@
 name: Pre-commit Cache Warm-up
 
 # Keeps a master-branch cache of the pre-commit hook environments for the pre-commit-all job and the
-# reviewdog jobs in ci.yaml to restore under the same key (pre-commit|<OS>|<hash of
-# .pre-commit-config.yaml>). The weekly schedule is eviction insurance: GitHub evicts a cache nobody
-# restored for 7 days.
+# reviewdog jobs in ci.yaml to restore under the same key (pre-commit|<OS>|<resolved
+# Python version>|<hash of .pre-commit-config.yaml>). The weekly schedule is eviction insurance:
+# GitHub evicts a cache nobody restored for 7 days.
 on:
   push:
     branches:
@@ -31,5 +31,6 @@ jobs:
       actions: write
     uses: leinardi/gh-reusable-workflows/.github/workflows/pre-commit-warmup.yaml@2635363c6cdbba761accc2a3d4a756787d1f911d # v1.8.0
     with:
-      # The ansible-lint hooks pin language_version: python3.14.
-      python_version: "3.14"
+      # The release ci.yaml sets up: it is part of the cache key. A 3.14, because the ansible-lint
+      # hooks run on python3.14 (language_version).
+      python_version: "3.14.11"

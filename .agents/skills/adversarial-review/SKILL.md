@@ -122,8 +122,9 @@ value per candidate rather than asserting "looks fine":
   by hand. Make the guarded thing go wrong and see whether the check still
   notices: a hand-edited `inventory/group_vars/all.yaml` against the
   `generate-group-vars` hook, a file without the header against
-  `scripts/check-license-headers.sh` (a governed-file filter that matches no
-  file, an exemption that swallows real code), a broken playbook against
+  the `check-license-headers` hook (a `govern` pattern in
+  `.license-headers.conf` that matches no file, an exemption that swallows
+  real code), a broken playbook against
   `ansible-syntax`. A hook that lost `always_run`, a `files:` pattern that no
   longer matches, a new `SKIP` in `pre-commit-all`, a job dropped from
   `ci-result`'s `needs`, or a CI step that adds `|| true` or
@@ -137,7 +138,7 @@ verification evidence you actually have (under adversarial-review-loop, `verific
 supplied, which is the implementer's claim and not proof; when invoked directly, the CI status or
 gate output in the PR or session) and what is missing, such as a role's behavior change with no
 result from running `make install TAGS=<role>` twice on a throwaway Ubuntu virtual machine (the
-second run must report no changes), or a change to `scripts/check-license-headers.sh` with no
+second run must report no changes), or a change to `.license-headers.conf` with no
 evidence that it still fails on a file without the header. Judge what is missing against
 `AGENTS.md`'s *Validation matrix*: every changed path owes the checks its row names. A failure in
 that evidence caused by the change is a confirmed finding. Never say that a check you did not see

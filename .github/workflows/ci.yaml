@@ -31,21 +31,26 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # The ansible-lint hooks pin language_version: python3.14, which the runner image lacks.
+      # An exact release, the one pre-commit-warmup.yaml names: it is part of the cache key. A 3.14,
+      # because the ansible-lint hooks run on python3.14 (language_version), which the runner image
+      # lacks.
       - name: Set up Python
+        id: python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.14"
+          python-version: "3.14.11"
 
       - name: Install pre-commit
         run: pip install --no-cache-dir pre-commit==4.6.2
 
-      # Restore only: pre-commit-warmup.yaml saves the entry on master under the same key.
+      # Restore only: pre-commit-warmup.yaml saves the entry on master under the same key, with the
+      # same python_version and pre-commit version as above. The hook environments are bound to the
+      # interpreter that built them, so the resolved Python version is part of the key.
       - name: Restore the pre-commit cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/pre-commit
-          key: pre-commit|${{ runner.os }}|${{ hashFiles('.pre-commit-config.yaml') }}
+          key: pre-commit|${{ runner.os }}|${{ steps.python.outputs.python-version }}|${{ hashFiles('.pre-commit-config.yaml') }}
 
       - name: Run every pre-commit hook on every file
         run: pre-commit run --all-files --show-diff-on-failure
@@ -81,6 +86,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.14.11"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   pre-commit-hooks:
@@ -106,6 +112,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.14.11"
           github-token: ${{ secrets.GITHUB_TOKEN }}
           # The default core hooks, plus the two that rewrite files: prettier-yaml, and
           # generate-group-vars, which fails when inventory/group_vars/all.yaml no longer matches
@@ -139,17 +146,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      # The ansible-lint hooks pin language_version: python3.14, which the runner image lacks.
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.14"
-
       - name: Run ansible-lint via pre-commit + reviewdog
         uses: leinardi/gha-pre-commit-reviewdog-actions/ansible-lint@77e6e852b85ad28aa05bba731fa11be3305a5dac # v2.0.0
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.14.11"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   markdownlint:
@@ -175,6 +177,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.14.11"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   shellcheck:
@@ -200,6 +203,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.14.11"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   yamllint:
@@ -225,6 +229,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.14.11"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   conventional-commits:
@@ -250,6 +255,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.14.11"
 
   # Every playbook, on every pull request and push: ansible-lint above only sees the files a pull
   # request changes, so a role or variable change that breaks a playbook it does not touch gets past
