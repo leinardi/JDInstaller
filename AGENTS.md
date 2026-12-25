@@ -29,7 +29,7 @@ The Makefile pulls shared snippets from `leinardi/make-common@v1` into `.mk/` on
 refresh: `make mk-common-update`. Project targets live in the local `.mk/*.mk` files listed in
 `MK_LOCAL_FILES`, never as recipes in the Makefile.
 
-In CI (`.github/workflows/ci.yaml`), `ci-result` is the one required check. It needs
+In CI (`.github/workflows/ci.yaml`), `ci-result` is the one required check of CI. It needs
 `pre-commit-all` (every hook over every file), `ansible-syntax`, `conventional-commits`, and the
 `ansible-lint` and `shellcheck` reviewdog jobs; the last three only run on pull requests, so they may
 be skipped on a push. The other reviewdog jobs only annotate pull requests.
@@ -117,6 +117,31 @@ Run before considering an edit done. `make check` applies to every row.
 
 Skills live in `.agents/skills/` (symlinked as `.claude/skills`). Load `adversarial-review` for any
 review request ("review my diff", "is this ready to merge").
+
+## Pull request reviews
+
+[ai-code-review](https://github.com/leinardi/ai-code-review) reviews every pull request with Claude
+(`.github/workflows/ai-review.yaml`, settings in `.ai-code-review.yaml`; the versions on `master`
+count). The App `leinardi-ai-review-public` posts the results. It replaces CodeRabbit: do not comment
+`@coderabbitai` any more. The workflow is the one exception to two rules: it calls
+`leinardi/ai-code-review` at `@v1`, not at a commit SHA, and it uses `pull_request_target`, running
+no code of the pull request.
+
+- **It starts by itself** when a pull request is opened, marked ready or pushed to. Comment `/review`,
+  with nothing else in the comment, to get a review again or after a failed one. Every review uses the
+  maintainer's Claude plan, so push finished work, not every small step.
+- **One comment is the summary**, edited after each round: the result, the open findings and a prompt
+  with all of them. New findings on the diff also get inline comments. Older reviews are hidden.
+- **Check each finding against the code.** Fix it, or answer in its conversation why it does not hold:
+  the next round reads the answer. Conversations about fixed findings are resolved automatically.
+- **The required check `ai-code-review (master)`** is green when nothing blocks the merge, yellow while
+  there is no result, and red for blocking findings or a failed review; its text gives the reason.
+- **Approvals:** the App approves the maintainer's pull requests when nothing blocks them. It never
+  approves those of bots, such as Dependabot, or from forks: they get the comment, the check and,
+  where something blocks, a request for changes, and the maintainer decides. A fork's pull request
+  needs a `/review` from the maintainer for each commit.
+- A push makes the approval outdated, and a pull request has to be up to date with `master`: update
+  it once, right before the merge.
 
 ## Commit messages
 

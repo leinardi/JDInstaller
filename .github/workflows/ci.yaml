@@ -1,8 +1,8 @@
 name: CI
 
 # The authoritative checks (pre-commit-all, ansible-syntax) run on every pull request and every push
-# to master; the reviewdog jobs only report on a pull request's diff. ci-result is the one check the
-# branch ruleset requires.
+# to master; the reviewdog jobs only report on a pull request's diff. ci-result is the one check of CI
+# that the branch ruleset requires.
 on:
   pull_request:
   push:
@@ -278,7 +278,7 @@ jobs:
       - name: Check the syntax of every playbook
         run: make ansible-syntax-check
 
-  # The single required check: green only when every gating job succeeded. conventional-commits,
+  # The one required check of CI: green only when every gating job succeeded. conventional-commits,
   # ansible-lint and shellcheck only run on pull requests, so they may be skipped on a push or a
   # dispatch.
   ci-result:

@@ -1,0 +1,47 @@
+name: AI review
+
+# Reviews every pull request with Claude, through https://github.com/leinardi/ai-code-review. The
+# settings are in .ai-code-review.yaml, and AGENTS.md ("Pull request reviews") says how to work with
+# it. The event always runs the version of this file on master, and no code of the pull request.
+# gh-leinardi-iac has the Actions policy that allows pull_request_target for this file.
+#
+# @v1 and not a commit, unlike every other action here: it is the maintainer's own, and its releases
+# are to reach every repository without a pull request in each. Every release moves v1.
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review, edited, unlabeled, closed]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  # These conditions only save runs: review.yaml decides who may start a review.
+  review:
+    if: >-
+      (github.event_name == 'pull_request_target'
+      && (github.event.action != 'edited' || github.event.changes.base || github.event.changes.title))
+      || (github.event.issue.pull_request && startsWith(github.event.comment.body, '/review'))
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: leinardi/ai-code-review/.github/workflows/review.yaml@v1
+    with:
+      app-client-id: ${{ vars.REVIEW_APP_CLIENT_ID }}
+    secrets:
+      app-private-key: ${{ secrets.REVIEW_APP_PRIVATE_KEY }}
+      claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+  # Resolves the threads whose finding was fixed. Holds no secret and runs no model.
+  resolve:
+    needs: review
+    if: needs.review.outputs.resolve-threads != '[]' && needs.review.outputs.resolve-threads != ''
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: leinardi/ai-code-review/.github/workflows/resolve.yaml@v1
+    with:
+      pr: ${{ needs.review.outputs.pr }}
+      app-slug: ${{ needs.review.outputs.app-slug }}
+      threads: ${{ needs.review.outputs.resolve-threads }}
