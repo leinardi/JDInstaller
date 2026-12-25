@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/leinardi/ai-code-review/v1/schema/settings.schema.json
+#
+# How https://github.com/leinardi/ai-code-review reviews the pull requests here. Only the version on
+# master counts. AGENTS.md ("Pull request reviews") says how to work with it.
+
+# gh-leinardi-iac requires the check this reports, so switching it off here blocks every merge.
+approve: true
+
+guidance:
+  - .agents/skills/adversarial-review/SKILL.md
+  - AGENTS.md
+
+instructions:
+  - text: |
+      CI runs the gates, so do not report missing evidence that they were run.
+  - text: |
+      These files are copies from make-common, where a change to them is made and reviewed. Report
+      only an edit that does not come from there, or what would break this repository.
+    paths:
+      - .mk/.mk-common-version
+      - .mk/help.mk
+      - .mk/password.mk
+      - .mk/pre-commit.mk
+      - scripts/bootstrap-mk-common.sh
+
+# Not written here: generate-group-vars.sh builds it from the role defaults, which are reviewed, and
+# the generate-group-vars hook in CI fails when it drifts. Lock files are left out by default.
+exclude:
+  - inventory/group_vars/all.yaml
+
+skip:
+  titles: [WIP]
+
+related:
+  - repos:
+      - leinardi/gh-reusable-workflows
+      - leinardi/gha-pre-commit-reviewdog-actions
+      - leinardi/make-common
+    why: >-
+      The actions and workflows that .github/workflows/ calls, and the make fragments, bootstrap
+      script and license header hook taken from make-common, all pinned here. Look there when a pin
+      moves, or for the inputs of a call.
+    clone: on-demand
