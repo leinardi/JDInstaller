@@ -29,7 +29,7 @@ jobs:
     permissions:
       contents: read
       actions: write
-    uses: leinardi/gh-reusable-workflows/.github/workflows/pre-commit-warmup.yaml@2635363c6cdbba761accc2a3d4a756787d1f911d # v1.8.0
+    uses: leinardi/gh-reusable-workflows/.github/workflows/pre-commit-warmup.yaml@4e91d9eec88afd8a3cfea574186010656b820b93 # v1.9.0
     with:
       # The release ci.yaml sets up: it is part of the cache key. A 3.14, because the ansible-lint
       # hooks run on python3.14 (language_version).
