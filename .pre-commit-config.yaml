@@ -31,14 +31,14 @@ repos:
         args: ["-oneline", "-shellcheck", "shellcheck -S error"]
         stages: [manual]
   - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: v0.24.2
+    rev: v0.25.0
     hooks:
       - id: markdownlint-cli2
         additional_dependencies:
           - markdownlint-rule-table-format@1.0.3
   # Pinned rather than taken from the system, so a developer machine and CI run the same release.
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1
+    rev: v0.12.0.1
     hooks:
       - id: shellcheck
         args: ["-x"]
@@ -54,7 +54,7 @@ repos:
         stages: [manual]
   # Every code file carries the Apache-2.0 header; .license-headers.conf says which are governed.
   - repo: https://github.com/leinardi/make-common
-    rev: v1.21.0
+    rev: v1.22.4
     hooks:
       - id: check-license-headers
   - repo: local
@@ -76,7 +76,7 @@ repos:
         exclude: ^roles/
         args: ["--write"]
   - repo: https://github.com/ansible/ansible-lint
-    rev: v26.11.0
+    rev: v26.11.1
     hooks:
       - id: ansible-lint
         alias: ansible-lint-fix
@@ -103,7 +103,7 @@ repos:
   # The full check after ansible-lint --fix: astl runs ansible-lint's statically decidable rules
   # from .ansible-lint in milliseconds. It lints the whole tree whenever a YAML file changes.
   - repo: https://github.com/arhuman/ansible-static-lint
-    rev: v0.7.2
+    rev: v0.8.0
     hooks:
       - id: astl
         files: ^(playbooks|roles|inventory)/.*\.(ya?ml)$
